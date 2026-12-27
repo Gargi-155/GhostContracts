@@ -1,4 +1,4 @@
-
+from ai_analyzer import analyze_with_ai
 from io import BytesIO
 from pathlib import Path
 from risk_analyzer import analyze_contract
@@ -154,6 +154,8 @@ async def extract_contract(file: UploadFile = File(...)):
         "extracted_text": extracted_text,
     }
 
+
+
 @app.post("/analyze-contract")
 async def analyze_uploaded_contract(file: UploadFile = File(...)):
     filename, extension, content = await read_contract(file)
@@ -172,25 +174,35 @@ async def analyze_uploaded_contract(file: UploadFile = File(...)):
                 detail="No readable text was found in the document.",
             )
 
-        file_type = filename.rsplit(".", 1)[-1].lower()
-        analysis = analyze_contract(extracted_text)
+        truncated = len(extracted_text) > MAX_EXTRACTED_CHARS
+        extracted_text = extracted_text[:MAX_EXTRACTED_CHARS]
+        file_type = extension.lstrip(".")
+
+        rule_analysis = analyze_contract(extracted_text)
+
+        ai_analysis = {
+            "status": "success",
+            **analyze_with_ai(extracted_text),
+        }
 
         return {
             "status": "success",
             "filename": filename,
             "file_type": file_type,
             "character_count": len(extracted_text),
-            "truncated": False,
+            "truncated": truncated,
             "extracted_text": extracted_text,
-            "total_findings": analysis["total_findings"],
-            "findings": analysis["findings"],
+            "total_findings": rule_analysis["total_findings"],
+            "findings": rule_analysis["findings"],
+            "rule_based": rule_analysis,
+            "ai_analysis": ai_analysis,
         }
 
     except HTTPException:
         raise
 
-    except Exception:
+    except Exception as exc:
         raise HTTPException(
-            status_code=400,
-            detail="Unable to analyze the uploaded contract.",
-        )
+            status_code=503,
+            detail=f"Unable to complete contract analysis: {str(exc)}",
+        ) from exc

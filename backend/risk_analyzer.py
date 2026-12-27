@@ -109,21 +109,171 @@ RISK_RULES = [
 ]
 
 
+LEGAL_SECTION_HEADINGS = {
+    "position",
+    "term",
+    "term and probation period",
+    "probation period",
+    "performance of duties",
+    "compensation",
+    "obligations of the employee",
+    "employee obligations",
+    "leave policy",
+    "assignment",
+    "competing businesses",
+    "confidentiality",
+    "remedies",
+    "amendment and termination",
+    "restrictive covenant",
+    "restrictive covenants",
+    "notices",
+    "non-assignment",
+    "successors",
+    "indemnification",
+    "indemnity",
+    "modification",
+    "severability",
+    "applicable law and jurisdiction",
+    "governing law",
+    "jurisdiction",
+    "counterparts",
+    "limitation of liability",
+    "automatic renewal",
+    "termination",
+    "payment terms",
+    "general provisions",
+    "definitions",
+    "dispute resolution",
+    "entire agreement",
+    "conflict of interest",
+    "intellectual property",
+    "data protection",
+    "non-disclosure",
+    "non-compete",
+    "non-solicitation",
+}
+
+
+NUMBERED_HEADING_PATTERN = re.compile(
+    r"^\s*(?:"
+    r"\d+(?:\.\d+)*[.)]?\s+\S.*"
+    r"|(?:CLAUSE|SECTION|ARTICLE)\s+\d+\b.*"
+    r")$",
+    re.IGNORECASE,
+)
+
+
+def normalize_heading(line: str) -> str:
+    line = re.sub(r"^\s*\d+(?:\.\d+)*[.)]?\s*", "", line)
+    line = re.sub(
+        r"^\s*(?:CLAUSE|SECTION|ARTICLE)\s+\d+\s*[:.)-]?\s*",
+        "",
+        line,
+        flags=re.IGNORECASE,
+    )
+    line = re.sub(r"[\s:.-]+$", "", line)
+    return re.sub(r"\s+", " ", line).strip().lower()
+
+
+def is_title_style_heading(line: str) -> bool:
+    candidate = line.strip()
+
+    if not candidate or len(candidate) > 90:
+        return False
+
+    if candidate.endswith((".", ",", ";", "?", "!")):
+        return False
+
+    words = candidate.split()
+
+    if len(words) > 10:
+        return False
+
+    if len(words) == 1:
+        return False
+
+    capitalized_words = sum(
+        1 for word in words
+        if word[0].isupper() or word.isupper()
+    )
+
+    return capitalized_words / len(words) >= 0.7
+
+
+def is_section_heading(line: str) -> bool:
+    candidate = line.strip()
+
+    if not candidate:
+        return False
+
+    if NUMBERED_HEADING_PATTERN.match(candidate):
+        return True
+
+    normalized = normalize_heading(candidate)
+
+    if normalized in LEGAL_SECTION_HEADINGS:
+        return True
+
+    return is_title_style_heading(candidate)
+
+
+def get_heading(clause: str) -> str:
+    first_line = clause.split("\n", 1)[0].strip()
+
+    if is_section_heading(first_line):
+        return first_line
+
+    return ""
+
+
+def get_clause_body(clause: str) -> str:
+    heading = get_heading(clause)
+
+    if not heading:
+        return clause
+
+    parts = clause.split("\n", 1)
+
+    if len(parts) == 1:
+        return ""
+
+    return parts[1].strip()
+
+
 def split_into_clauses(text: str) -> list[str]:
     normalized_text = re.sub(r"\r\n?", "\n", text).strip()
 
     if not normalized_text:
         return []
 
-    clauses = re.split(
-        r"(?m)(?=^\s*(?:"
-        r"\d+(?:\.\d+)*[.)]?\s+"
-        r"|(?:CLAUSE|SECTION|ARTICLE)\s+"
-        r"\d+\b"
-        r"))",
-        normalized_text,
-        flags=re.IGNORECASE,
-    )
+    lines = normalized_text.split("\n")
+
+    clauses = []
+    current_clause = []
+
+    for line in lines:
+        stripped_line = line.strip()
+
+        if not stripped_line:
+            if current_clause:
+                current_clause.append("")
+            continue
+
+        if is_section_heading(stripped_line) and current_clause:
+            cleaned_clause = "\n".join(current_clause).strip()
+
+            if cleaned_clause:
+                clauses.append(cleaned_clause)
+
+            current_clause = [stripped_line]
+        else:
+            current_clause.append(stripped_line)
+
+    if current_clause:
+        cleaned_clause = "\n".join(current_clause).strip()
+
+        if cleaned_clause:
+            clauses.append(cleaned_clause)
 
     result = []
 
@@ -148,6 +298,25 @@ def extract_clause_number(clause: str, fallback: int) -> str:
 
     if match:
         return match.group(1)
+
+    match = re.match(
+        r"^\s*(?:CLAUSE|SECTION|ARTICLE)\s+(\d+)\b",
+        clause,
+        flags=re.IGNORECASE,
+    )
+
+    if match:
+        return match.group(1)
+
+    heading = get_heading(clause)
+
+    if heading:
+        return re.sub(
+            r"^\s*(?:CLAUSE|SECTION|ARTICLE)\s+\d+\s*[:.)-]?\s*",
+            "",
+            heading,
+            flags=re.IGNORECASE,
+        ).strip()
 
     return str(fallback)
 
@@ -244,10 +413,15 @@ def analyze_contract(text: str) -> dict:
     seen_findings = set()
 
     for clause_index, clause in enumerate(clauses):
+        clause_body = get_clause_body(clause)
+
+        if not clause_body.strip():
+            continue
+
         for rule in RISK_RULES:
             category = rule["category"]
 
-            if is_explicitly_negated(category, clause):
+            if is_explicitly_negated(category, clause_body):
                 continue
 
             matched_phrases = []
@@ -255,7 +429,7 @@ def analyze_contract(text: str) -> dict:
             for pattern in rule["patterns"]:
                 matches = re.finditer(
                     pattern,
-                    clause,
+                    clause_body,
                     flags=re.IGNORECASE,
                 )
 
@@ -268,14 +442,14 @@ def analyze_contract(text: str) -> dict:
             if category == "Unilateral Changes":
                 change_action = re.search(
                     r"\b(amend\w*|modif\w*|chang\w*|revis\w*|alter\w*)\b",
-                    clause,
+                    clause_body,
                     flags=re.IGNORECASE,
                 )
 
                 unilateral_authority = re.search(
                     r"\b(sole discretion|without consent|"
                     r"without prior notice|without notice)\b",
-                    clause,
+                    clause_body,
                     flags=re.IGNORECASE,
                 )
 
