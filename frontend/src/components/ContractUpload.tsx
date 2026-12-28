@@ -32,7 +32,7 @@ interface AnalysisResponse {
   ai_analysis?: AIAnalysis;
 }
 
-const API_URL = "http://127.0.0.1:8000/analyze-contract";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"}/analyze-contract`;
 
 export default function ContractUpload() {
   const fileInputRef = useRef<HTMLInputElement>(null);
