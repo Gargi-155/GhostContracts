@@ -1,139 +1,130 @@
-
+import Link from "next/link";
 import Navbar from "@/components/Navbar";
-import ContractUpload from "@/components/ContractUpload";
 
 const steps = [
   {
     number: "01",
-    title: "Upload your contract",
+    title: "Bring the agreement",
     description:
-      "Bring your agreement in PDF or document format and let Ghost Contracts examine its contents.",
+      "Upload a PDF or Word document. Ghost Contracts extracts the text while keeping the original document close at hand.",
   },
   {
     number: "02",
-    title: "Understand the risks",
+    title: "See what deserves attention",
     description:
-      "Identify potentially risky clauses, unclear obligations, and terms that deserve closer attention.",
+      "AI-assisted review surfaces potentially significant clauses, explains the language, and identifies who may carry the risk.",
   },
   {
     number: "03",
-    title: "Make informed decisions",
+    title: "Move forward with clarity",
     description:
-      "Review clear explanations and understand what to discuss with a qualified legal professional.",
+      "Use grounded evidence and plain-language explanations to prepare better questions and more informed conversations.",
   },
 ];
 
+function JusticeIllustration() {
+  return (
+    <div className="hero-art" aria-label="Decorative line illustration of the scales of justice" role="img">
+      <div className="hero-art-frame">
+        <span className="hero-art-caption">A clearer view of every clause</span>
+        <svg viewBox="0 0 520 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M260 70V410M164 144H356M260 92L164 144L112 250M260 92L356 144L408 250" stroke="currentColor" strokeWidth="3" />
+          <path d="M164 144L112 250M164 144L216 250M356 144L304 250M356 144L408 250" stroke="currentColor" strokeWidth="2" />
+          <path d="M84 250C94 302 234 302 244 250H84ZM276 250C286 302 426 302 436 250H276Z" stroke="currentColor" strokeWidth="3" />
+          <path d="M220 410H300M236 432H284M206 456H314M184 482H336" stroke="currentColor" strokeWidth="3" />
+          <path d="M260 70C246 70 236 59 236 46C236 33 247 22 260 22C273 22 284 33 284 46C284 59 274 70 260 70Z" stroke="currentColor" strokeWidth="3" />
+          <path d="M260 410C224 410 194 430 184 482H336C326 430 296 410 260 410Z" stroke="currentColor" strokeWidth="3" />
+          <path d="M130 330C154 350 190 360 224 360M390 330C366 350 330 360 296 360" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 8" />
+          <circle cx="260" cy="144" r="7" fill="currentColor" />
+          <path d="M70 520H450M92 536H428" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+        <span className="hero-art-seal">GC</span>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen overflow-hidden">
       <Navbar />
 
-      <section
-        id="get-started"
-        className="mx-auto max-w-6xl px-6 py-20 md:px-12 md:py-32"
-      >
-        <div className="mx-auto max-w-3xl text-center">
-          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs tracking-wide text-[var(--muted)]">
-            <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
-            LEGAL CLARITY, REIMAGINED
+      <section className="editorial-hero">
+        <div className="editorial-hero-inner">
+          <div className="hero-copy">
+            <p className="eyebrow"><span className="eyebrow-rule" /> Contract intelligence, considered</p>
+            <h1>
+              Clarity in every clause.
+              <br />
+              <em>Confidence in every decision.</em>
+            </h1>
+            <p className="hero-description">
+              A more thoughtful way to understand your agreements. Discover
+              potentially risky terms, see who they affect, and approach your
+              next decision with greater clarity.
+            </p>
+            <div className="hero-actions">
+              <Link href="/workspace" className="button-primary">
+                Analyse a contract <span aria-hidden="true">↗</span>
+              </Link>
+              <Link href="#how-it-works" className="button-text">
+                Discover how it works <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+            <div className="hero-footnote">
+              <span>AI-assisted review</span>
+              <span className="footnote-dot" />
+              <span>Evidence-led findings</span>
+              <span className="footnote-dot" />
+              <span>PDF &amp; DOCX</span>
+            </div>
           </div>
-
-          <h1 className="font-serif text-5xl leading-[1.12] tracking-tight md:text-7xl">
-            Contracts are complex.
-            <br />
-            <span className="italic text-[var(--primary)]">
-              Understanding them shouldn't be.
-            </span>
-          </h1>
-
-          <p className="mx-auto mt-7 max-w-2xl text-base leading-8 text-[var(--muted)] md:text-lg">
-            Ghost Contracts helps you uncover potentially risky clauses,
-            understand your obligations, and approach every agreement
-            with greater clarity.
-          </p>
-
-          <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
-            <a
-              href="#get-started"
-              className="rounded-lg bg-[var(--primary)] px-7 py-4 text-sm font-semibold text-white transition hover:bg-[var(--primary-hover)]"
-            >
-              Analyze a contract <span aria-hidden="true">→</span>
-            </a>
-
-            <a
-              href="#about"
-              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-7 py-4 text-sm font-semibold transition hover:border-[var(--primary)]"
-            >
-              Explore the platform
-            </a>
-          </div>
-
-          <p className="mt-5 text-xs text-[var(--muted)]">
-            AI-assisted analysis · Transparent explanations · Privacy-conscious design
-          </p>
+          <JusticeIllustration />
         </div>
-
-        <ContractUpload />
-      </section>
-
-      <section
-        id="how-it-works"
-        className="border-t border-[var(--border)] bg-[var(--surface)] px-6 py-20 md:px-12 md:py-28"
-      >
-        <div className="mx-auto max-w-6xl">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold tracking-[0.2em] text-[var(--primary)]">
-              A SIMPLER APPROACH
-            </p>
-
-            <h2 className="mt-4 font-serif text-4xl leading-tight md:text-5xl">
-              Clarity at every step.
-            </h2>
-
-            <p className="mt-5 leading-7 text-[var(--muted)]">
-              From the first page to the final clause, understand what
-              deserves your attention before you sign.
-            </p>
-          </div>
-
-          <div className="mt-14 grid gap-10 md:grid-cols-3">
-            {steps.map((step) => (
-              <article
-                key={step.number}
-                className="border-t border-[var(--border)] pt-6"
-              >
-                <p className="font-serif text-3xl text-[var(--primary)]">
-                  {step.number}
-                </p>
-
-                <h3 className="mt-5 font-serif text-2xl font-semibold">
-                  {step.title}
-                </h3>
-
-                <p className="mt-4 text-sm leading-7 text-[var(--muted)]">
-                  {step.description}
-                </p>
-              </article>
-            ))}
-          </div>
+        <div className="hero-bottomline">
+          <span>Understand the agreement beyond the fine print.</span>
+          <span>01 / 03</span>
         </div>
       </section>
 
-      <footer
-        id="about"
-        className="border-t border-[var(--border)] px-6 py-8 md:px-12"
-      >
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-3 text-sm text-[var(--muted)] md:flex-row">
+      <section id="how-it-works" className="editorial-section process-section">
+        <div className="section-intro">
+          <p className="eyebrow"><span className="eyebrow-rule" /> The process</p>
+          <h2>A considered approach<br /><em>to every agreement.</em></h2>
           <p>
-            <span className="font-serif font-bold text-[var(--foreground)]">
-              ghost.
-            </span>{" "}
-            Legal clarity, reimagined.
+            Contract review should feel less like deciphering and more like
+            understanding. Ghost Contracts brings the important details into
+            focus, one step at a time.
           </p>
+        </div>
+        <div className="process-grid">
+          {steps.map((step) => (
+            <article key={step.number} className="process-item">
+              <span className="process-number">{step.number}</span>
+              <div className="process-line" />
+              <h3>{step.title}</h3>
+              <p>{step.description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
 
-          <p>
-            AI-assisted contract review. Not a substitute for legal advice.
-          </p>
+
+      <footer className="site-footer">
+        <div className="footer-main">
+          <div>
+            <Link href="/" className="brand brand-footer">ghost<span>.</span></Link>
+            <p className="footer-tagline">A clearer perspective on contracts.</p>
+          </div>
+          <div className="footer-links">
+            <Link href="#how-it-works">How it works</Link>
+            <Link href="/workspace">Workspace</Link>
+            <Link href="/workspace">Analyse a contract</Link>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} Ghost Contracts</span>
+          <span>AI-assisted contract review. Not a substitute for legal advice.</span>
         </div>
       </footer>
     </main>

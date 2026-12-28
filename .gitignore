@@ -1,11 +1,15 @@
 # Python
+.venv/
+venv/
 backend/.venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
 
 # Next.js
 frontend/node_modules/
 frontend/.next/
+frontend/out/
 
 # Environment variables and secrets
 .env
@@ -14,7 +18,19 @@ frontend/.next/
 
 # Local databases
 *.db
+*.sqlite
 *.sqlite3
 
-# Python cache
-.pytest_cache/
+# Uploaded and generated files
+uploads/
+backend/uploads/
+frontend/uploads/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
